@@ -1,45 +1,26 @@
-# ⚡ WAESTA
+## Hi, I'm Waesta
 
-<div align="center">
-  <img src="https://readme-typing-svg.demolab.com/?lines=Reverse+Engineer;Software+Developer;System+Explorer&font=Fira+Code&size=22&center=true&width=600&height=50&theme=dark&color=00FF99" alt="Typing Banner" />
-</div>
+I build backend systems and developer tools, and I like taking binary formats apart to see how they work. I make videos about code at [waesta.xyz](https://waesta.xyz).
 
-<p align="center">
-  <a href="https://discord.com/users/332288319193088010">
-    <img src="https://img.shields.io/badge/Discord-Connect_With_Me-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white" alt="Discord ID" />
-  </a>
-</p>
+Everything I publish here is meant to be used: tested, benchmarked, documented, with CI. I'm shipping **one project a week**.
 
----
+### Projects
 
-### 🕵️ ABOUT MY WORK
-- ⚙️ Specializing in **Reverse Engineering** and analyzing software architectures.
-- 🚗 Actively developing custom software, scripts, and advanced projects for **GTA 5**.
-- 🛠️ Passionate about creating efficient code, game server infrastructures, and backend logic.
-- 💡 "If it can be built, it can be taken apart and improved."
+| Project | What it is | Stack |
+|---|---|---|
+| [growtopia-world-toolkit](https://github.com/WaestaCode/growtopia-world-toolkit) | Lossless codecs for Growtopia's `items.dat` (v1–27, byte-exact round trip), RTTEX ↔ PNG, a checksummed world format, seeded generator and sprite renderer. Property-tested and fuzzed. | Rust |
 
----
+### Coming up
 
-### 💻 TECH STACK (Known)
+`authforge` (auth server: token rotation with reuse detection, TOTP 2FA, OAuth, RBAC) · `taskqueue` (distributed job queue) · `pulse-chat` (horizontally scaled real-time chat) · `api-gateway` · `minidb` (B+tree + WAL database) · `raft-kv` · `searchd` (BM25 search engine) · `collab-editor` (hand-written CRDT) · and more.
 
-<p align="left">
-  <img src="https://img.shields.io/badge/C++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="C++" />
-  <img src="https://img.shields.io/badge/C%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white" alt="C#" />
-  <img src="https://img.shields.io/badge/JavaScript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/HTML5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/CSS3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
-  <img src="https://img.shields.io/badge/SQL-%234479A1.svg?style=for-the-badge&logo=mysql&logoColor=white" alt="SQL" />
-</p>
+### Tools I use
 
-### 🌱 CURRENTLY LEARNING
+**Languages:** Rust · TypeScript · C++ · C# · SQL
+**Backend:** Node.js · NestJS · PostgreSQL · Redis · Docker
+**Frontend:** Next.js · React · Tailwind
+**Practices:** property-based testing · fuzzing · benchmarks · CI on every push · reverse engineering file formats
 
-<p align="left">
-  <img src="https://img.shields.io/badge/Lua-%232C2D72.svg?style=for-the-badge&logo=lua&logoColor=white" alt="Lua" />
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/React-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB" alt="React" />
-</p>
+### Contact
 
----
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Platane/snk/output/github-contribution-grid-snake.svg" alt="Snake Graph" width="100%" />
-</p>
+[waesta.xyz](https://waesta.xyz) · [Discord](https://discord.com/users/332288319193088010)
