@@ -75,7 +75,7 @@ def header() -> None:
     particles = f'<g id="parts" transform="rotate({tilt} {cx} {cy})">{"".join(parts)}</g>'
 
     st = stars(rng, 190, W, H, avoid=lambda x, y: (x - cx) ** 2 / 5 + (y - cy) ** 2 < 100**2)
-    css = fonts(display="WAESTA", mono="".join(roles) + ">WAESTA.XYZ·YOUTUBEGITHUB") + STAR_CSS + f"""
+    css = fonts(display="WAESTA", mono="".join(roles) + ">WAESTA.XYZ·GITHUB") + STAR_CSS + f"""
 .title{{{DISPLAY}font-size:108px;letter-spacing:14px}}
 .role{{{MONO}font-size:21px;fill:{TEXT}}}
 .prompt{{{MONO}font-size:21px;fill:{RED}}}
@@ -149,7 +149,7 @@ def header() -> None:
 <text x="64" y="276" class="prompt">&gt;</text>
 {''.join(role_svg)}
 <rect x="64" y="318" width="160" height="2" fill="{RED}" class="underline"/>
-<text x="64" y="350" class="meta">WAESTA.XYZ · YOUTUBE · GITHUB</text>
+<text x="64" y="350" class="meta">WAESTA.XYZ · GITHUB</text>
 <g class="scan"><rect x="0" y="{H - 2}" width="320" height="2" fill="url(#scan)"/></g>
 {frame(W, H, 22)}
 </g>
@@ -229,6 +229,104 @@ def stack() -> None:
     write(ASSETS / "stack.svg", svg)
 
 
+# ----------------------------------------------------------------------------- hex dump
+HEX_FIELDS = [
+    # (offset, length, name, decoded value)
+    (0x00, 6, "magic", '"RTTXTR"'),
+    (0x06, 2, "version", "1"),
+    (0x08, 4, "height", "256 px"),
+    (0x0C, 4, "width", "256 px"),
+    (0x10, 4, "format", "GL_UNSIGNED_BYTE"),
+    (0x1C, 2, "alpha · packed", "yes · no"),
+]
+
+
+def hexdump() -> None:
+    W, H = 1000, 380
+    rng = random.Random(11)
+    data = bytearray(b"RTTXTR" + bytes([1, 0]) + (256).to_bytes(4, "little") * 2 + (5121).to_bytes(4, "little")
+                     + (256).to_bytes(4, "little") * 2 + bytes([1, 0, 0, 0]))
+    data += bytes(rng.randrange(256) for _ in range(16 * 8 - len(data)))
+    rows = 8
+    x_off, x_hex, x_asc, cw, aw = 34, 112, 616, 30, 9.6
+    y0, rh = 140, 26
+    loop = len(HEX_FIELDS) * 1.8
+    names = "".join(n + v for _, _, n, v in HEX_FIELDS)
+    css = [fonts(display600="Taking formats apart", mono="0123456789ABCDEFabcdef.: " + names + "REVERSE ENGINEERINGOFFSETPARSEDtexture.rttex" + "".join(chr(c) for c in range(32, 127)))]
+    css.append(f"""
+.k{{{MONO}font-size:12px;fill:{RED};letter-spacing:3px}}
+.h{{{DISPLAY6}font-size:28px;fill:{TEXT}}}
+.u{{{MONO}font-size:11px;fill:{DIM};letter-spacing:1px}}
+.off{{{MONO}font-size:14px;fill:#5b5157}}
+.hx{{{MONO}font-size:14px;fill:#c9c1c5}}
+.as{{{MONO}font-size:14px;fill:#7d7479}}
+.fn{{{MONO}font-size:12.5px;fill:{DIM}}}
+.fv{{{MONO}font-size:13px;fill:{TEXT}}}
+.scan{{animation:scan 4s linear infinite}}
+@keyframes scan{{from{{transform:translateY(-40px)}}to{{transform:translateY({rows * rh + 40}px)}}}}
+.fl{{animation:fl 3s steps(1) infinite}}
+@keyframes fl{{0%,100%{{opacity:1}}50%{{opacity:.35}}}}
+.cur{{animation:blink 1s steps(1) infinite}}
+@keyframes blink{{50%{{opacity:0}}}}
+""")
+    body = [f'<rect width="{W}" height="{H}" fill="url(#bg)"/>']
+    body.append(f'<text x="34" y="52" class="k">REVERSE ENGINEERING</text><text x="34" y="88" class="h">Taking formats apart</text>')
+    body.append(f'<text x="{W - 34}" y="52" class="u" text-anchor="end">texture.rttex</text>')
+    body.append(f'<text x="{x_off}" y="{y0 - 18}" class="u">OFFSET</text>')
+    for c in range(16):
+        body.append(f'<text x="{x_hex + c * cw + 9}" y="{y0 - 18}" class="u">{c:X}</text>')
+    # field highlights (behind the bytes); each one lights up in its own slot of the loop
+    for i, (off, ln, _, _) in enumerate(HEX_FIELDS):
+        r, c = divmod(off, 16)
+        a, b = i / len(HEX_FIELDS) * 100, (i + 1) / len(HEX_FIELDS) * 100
+        name = f"hf{i}"
+        css.append(f".{name}{{animation:{name} {loop}s infinite}}@keyframes {name}{{0%,{max(a - .01, 0):.2f}%{{opacity:0}}{a:.2f}%,{b - 1:.2f}%{{opacity:1}}{b:.2f}%,100%{{opacity:0}}}}")
+        y = y0 + r * rh - 18
+        body.append(
+            f'<g class="{name}"><rect x="{x_hex + c * cw - 4}" y="{y}" width="{ln * cw - 2}" height="24" rx="5" fill="{RED}" fill-opacity=".18" stroke="{RED}"/>'
+            f'<rect x="{x_asc + c * aw - 2}" y="{y}" width="{ln * aw + 4:.1f}" height="24" rx="4" fill="{RED}" fill-opacity=".18" stroke="{RED}" stroke-opacity=".6"/></g>'
+        )
+    for r in range(rows):
+        y = y0 + r * rh
+        body.append(f'<text x="{x_off}" y="{y}" class="off">{r * 16:08X}</text>')
+        for c in range(16):
+            v = data[r * 16 + c]
+            flick = ' class="hx fl"' if r >= 2 and rng.random() < 0.12 else ' class="hx"'
+            delay = f' style="animation-delay:-{rng.uniform(0, 3):.2f}s"' if "fl" in flick else ""
+            body.append(f'<text x="{x_hex + c * cw}" y="{y}"{flick}{delay}>{v:02X}</text>')
+        asc = "".join(chr(b) if 32 <= b < 127 else "." for b in data[r * 16 : r * 16 + 16])
+        for c, ch in enumerate(asc):
+            body.append(f'<text x="{x_asc + c * aw:.1f}" y="{y}" class="as">{esc(ch)}</text>')
+    body.append(f'<g class="scan"><rect x="{x_hex - 8}" y="{y0 - 20}" width="{x_asc + 16 * aw - x_hex + 16:.0f}" height="26" fill="url(#scang)"/></g>')
+    # parsed fields panel: each row brightens when its bytes are highlighted, then stays revealed
+    px = 806
+    body.append(f'<path d="M{px - 22} {y0 - 30} V{y0 + rows * rh - 10}" stroke="{RED}" stroke-opacity=".25" stroke-dasharray="2 6"/>')
+    body.append(f'<text x="{px}" y="{y0 - 18}" class="u">PARSED</text>')
+    for i, (off, ln, n, v) in enumerate(HEX_FIELDS):
+        a = i / len(HEX_FIELDS) * 100
+        b = (i + 1) / len(HEX_FIELDS) * 100
+        name = f"pf{i}"
+        css.append(
+            f".{name}{{animation:{name} {loop}s infinite}}"
+            f"@keyframes {name}{{0%,{max(a - .01, 0):.2f}%{{opacity:.18}}{a:.2f}%{{opacity:1;transform:translateX(0)}}{b - 1:.2f}%{{opacity:1}}{b:.2f}%,96%{{opacity:.6}}100%{{opacity:.18}}}}"
+        )
+        y = y0 + i * 34
+        body.append(
+            f'<g class="{name}"><circle cx="{px - 22}" cy="{y - 4}" r="3.5" fill="{RED}"/>'
+            f'<text x="{px}" y="{y - 6}" class="fn">{esc(n)}</text><text x="{px}" y="{y + 10}" class="fv">{esc(v)}</text></g>'
+        )
+    body.append(f'<rect x="{px}" y="{y0 + len(HEX_FIELDS) * 34 - 8}" width="9" height="15" fill="{RED}" class="cur"/>')
+    body.append(frame(W, H))
+    svg = f"""
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Animated hex dump parsing an RTTEX texture header field by field">
+<defs><style>{''.join(css)}</style><clipPath id="f"><rect width="{W}" height="{H}" rx="18"/></clipPath>
+<radialGradient id="bg" cx="0%" cy="100%" r="100%"><stop offset="0" stop-color="#22040a"/><stop offset=".6" stop-color="{PANEL}"/><stop offset="1" stop-color="{INK}"/></radialGradient>
+<linearGradient id="scang" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{RED}" stop-opacity="0"/><stop offset=".5" stop-color="{RED}" stop-opacity=".1"/><stop offset="1" stop-color="{RED}" stop-opacity="0"/></linearGradient></defs>
+<g clip-path="url(#f)">{''.join(body)}</g>
+</svg>"""
+    write(ASSETS / "hex.svg", svg)
+
+
 # ----------------------------------------------------------------------------- footer
 def footer() -> None:
     W, H = 1000, 120
@@ -282,6 +380,6 @@ if __name__ == "__main__":
         old.unlink()
     header()
     stack()
+    hexdump()
     footer()
     button("site", "waesta.xyz", '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>')
-    button("youtube", "YouTube", f'<rect x="1" y="4" width="22" height="16" rx="5"/><path d="M10 9l5 3-5 3z" fill="{RED}"/>')

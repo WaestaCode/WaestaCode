@@ -2,7 +2,7 @@
 
 <img src="./assets/header.svg" width="100%" alt="WAESTA: backend systems, developer tools and reverse engineering" />
 
-<a href="https://waesta.xyz"><img src="./assets/btn-site.svg" height="46" alt="waesta.xyz" /></a> <a href="https://www.youtube.com/@Waestaa"><img src="./assets/btn-youtube.svg" height="46" alt="YouTube" /></a>
+<a href="https://waesta.xyz"><img src="./assets/btn-site.svg" height="46" alt="waesta.xyz" /></a>
 
 </div>
 
@@ -16,7 +16,7 @@
 
 <br />
 
-<a href="https://www.youtube.com/@Waestaa/videos"><img src="https://raw.githubusercontent.com/WaestaCode/WaestaCode/output/videos.svg" width="100%" alt="Latest YouTube uploads" /></a>
+<img src="./assets/hex.svg" width="100%" alt="Animated hex dump: parsing an RTTEX texture header field by field" />
 
 <br />
 

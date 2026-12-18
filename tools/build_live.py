@@ -1,23 +1,20 @@
-"""Live panels for the profile README: GitHub activity and the latest YouTube uploads.
+"""Live panel for the profile README: GitHub activity.
 
 Run by .github/workflows/profile.yml every few hours:
     GITHUB_TOKEN=... python tools/build_live.py dist
 """
 
-import base64
 import datetime as dt
 import json
 import os
 import re
 import sys
 import urllib.request
-from html import unescape
 from pathlib import Path
 
 from common import DIM, DISPLAY, DISPLAY6, EMBER, INK, MONO, PANEL, RED, RED_DEEP, STAR_CSS, TEXT, UA, compact, esc, fonts, frame, odometer, write
 
 LOGIN = "WaestaCode"
-CHANNEL = "UCXCKpYsvLuRVYibq5bHKOYw"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 LANG_SHADES = [RED, "#ff6a5c", "#ffb199", "#c4122a", "#7a0010", "#5b5157"]
 
@@ -186,105 +183,6 @@ def stats_svg(s: dict, out: Path) -> None:
     write(out / "stats.svg", svg)
 
 
-# ----------------------------------------------------------------------------- YouTube
-def clean_title(t: str) -> str:
-    t = unescape(t)
-    t = "".join(ch for ch in t if ord(ch) < 0x2190 or 0x2190 <= ord(ch) < 0x2300)  # drop emoji and pictographs
-    t = re.sub(r"(\s*#\S+)+\s*$", "", t)  # trailing hashtags
-    return re.sub(r"\s+", " ", t).strip()
-
-
-def wrap(t: str, n: int, lines: int = 2) -> list[str]:
-    words, out, cur = t.split(), [], ""
-    for w in words:
-        if len(cur) + len(w) + (1 if cur else 0) <= n:
-            cur = f"{cur} {w}".strip()
-        else:
-            out.append(cur)
-            cur = w
-    out.append(cur)
-    if len(out) > lines:
-        out = out[:lines]
-        out[-1] = out[-1][: n - 1].rstrip() + "…"
-    return out
-
-
-def youtube() -> list[dict]:
-    xml = get(f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}").decode()
-    vids = []
-    for e in re.findall(r"<entry>(.*?)</entry>", xml, re.S)[:3]:
-        vid = re.search(r"<yt:videoId>(.*?)<", e).group(1)
-        thumb = get(f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg")
-        vids.append(
-            {
-                "title": clean_title(re.search(r"<title>(.*?)</title>", e).group(1)),
-                "views": int(re.search(r'views="(\d+)"', e).group(1)),
-                "date": dt.date.fromisoformat(re.search(r"<published>(.*?)<", e).group(1)[:10]),
-                "thumb": base64.b64encode(thumb).decode(),
-            }
-        )
-    return vids
-
-
-def videos_svg(vids: list[dict], out: Path) -> None:
-    W, H = 1000, 384
-    cw, gap = 300, 16
-    th = round(cw * 9 / 16)
-    titles = [wrap(v["title"], 33) for v in vids]
-    metas = [f"{compact(v['views'])} views · {fmt_date(v['date'])}" for v in vids]
-    text_all = "".join("".join(t) for t in titles) + "".join(metas)
-    css = fonts(display600="Latest uploads" + text_all, mono="YOUTUBE · @WAESTAANEWyoutube.com/@Waestaa" + "".join(metas)) + f"""
-.k{{{MONO}font-size:12px;fill:{RED};letter-spacing:3px}}
-.h{{{DISPLAY6}font-size:28px;fill:{TEXT}}}
-.u{{{MONO}font-size:11px;fill:{DIM};letter-spacing:1px}}
-.vt{{{DISPLAY6}font-size:15.5px;fill:{TEXT}}}
-.vm{{{MONO}font-size:11.5px;fill:{DIM}}}
-.nw{{{MONO}font-size:10px;fill:#fff;letter-spacing:2px}}
-.card{{animation:fade .9s cubic-bezier(.16,1,.3,1) both}}
-@keyframes fade{{from{{opacity:0;transform:translateY(14px)}}}}
-.ring{{transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite}}
-@keyframes ring{{from{{transform:scale(1);opacity:.8}}to{{transform:scale(1.9);opacity:0}}}}
-.pan{{animation:pan 12s ease-in-out infinite alternate}}
-@keyframes pan{{to{{transform:scale(1.08) translate(-8px,-4px)}}}}
-"""
-    body = [f'<rect width="{W}" height="{H}" fill="url(#bg)"/>']
-    body.append(f'<text x="34" y="52" class="k">YOUTUBE · @WAESTAA</text><text x="34" y="88" class="h">Latest uploads</text>')
-    body.append(f'<text x="{W - 34}" y="52" class="u" text-anchor="end">youtube.com/@Waestaa</text>')
-    defs = []
-    for i, v in enumerate(vids):
-        x = 34 + i * (cw + gap)
-        y = 112
-        defs.append(f'<clipPath id="th{i}"><rect x="{x}" y="{y}" width="{cw}" height="{th}" rx="12"/></clipPath>')
-        g = [f'<g class="card" style="animation-delay:{0.15 + i * 0.15:.2f}s">']
-        g.append(
-            f'<g clip-path="url(#th{i})"><g class="pan" style="transform-origin:{x + cw / 2}px {y + th / 2}px">'
-            f'<image href="data:image/jpeg;base64,{v["thumb"]}" x="{x}" y="{y}" width="{cw}" height="{th}" preserveAspectRatio="xMidYMid slice"/></g>'
-            f'<rect x="{x}" y="{y}" width="{cw}" height="{th}" fill="url(#shade)"/></g>'
-            f'<rect x="{x + .5}" y="{y + .5}" width="{cw - 1}" height="{th - 1}" rx="11.5" fill="none" stroke="#fff" stroke-opacity=".12"/>'
-        )
-        px, py = x + cw / 2, y + th / 2
-        g.append(
-            f'<circle cx="{px}" cy="{py}" r="22" fill="none" stroke="{RED}" stroke-width="2" class="ring" style="animation-delay:{i * 0.5:.1f}s"/>'
-            f'<circle cx="{px}" cy="{py}" r="22" fill="{RED}" fill-opacity=".92"/><path d="M{px - 6} {py - 9} L{px + 10} {py} L{px - 6} {py + 9} Z" fill="#fff"/>'
-        )
-        if i == 0:
-            g.append(f'<rect x="{x + 12}" y="{y + 12}" width="46" height="20" rx="10" fill="{RED}"/><text x="{x + 35}" y="{y + 26}" class="nw" text-anchor="middle">NEW</text>')
-        for k, line in enumerate(titles[i]):
-            g.append(f'<text x="{x + 2}" y="{y + th + 30 + k * 21}" class="vt">{esc(line)}</text>')
-        g.append(f'<text x="{x + 2}" y="{y + th + 82}" class="vm">{esc(metas[i])}</text></g>')
-        body.append("".join(g))
-    body.append(frame(W, H))
-    svg = f"""
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Latest YouTube uploads: {esc('; '.join(v['title'] for v in vids))}">
-<defs><style>{css}</style><clipPath id="f"><rect width="{W}" height="{H}" rx="18"/></clipPath>{''.join(defs)}
-<radialGradient id="bg" cx="0%" cy="0%" r="100%"><stop offset="0" stop-color="#26040a"/><stop offset=".6" stop-color="{PANEL}"/><stop offset="1" stop-color="{INK}"/></radialGradient>
-<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs>
-<g clip-path="url(#f)">{''.join(body)}</g>
-</svg>"""
-    write(out / "videos.svg", svg)
-
-
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
     stats_svg(github(), out)
-    videos_svg(youtube(), out)
