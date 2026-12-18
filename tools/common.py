@@ -121,3 +121,68 @@ def compact(n: int) -> str:
     if n >= 1_000:
         return f"{n / 1_000:.1f}K".replace(".0K", "K")
     return str(n)
+
+
+# ----------------------------------------------------------------------------- ASCII terminal grid
+FS, CW, LH, PAD = 11, 6.6, 13, 20  # JetBrains Mono advance is 0.6em
+COLS = 145
+ASCII = "".join(chr(c) for c in range(32, 127))
+
+
+def gx(col: float) -> float:
+    return PAD + col * CW
+
+
+def gy(row: float) -> float:
+    """Baseline of a grid row."""
+    return PAD + row * LH + 9.6
+
+
+def t(col: float, row: float, s: str, cls: str = "", extra: str = "") -> str:
+    c = f' class="{cls}"' if cls else ""
+    return f'<text x="{gx(col):.1f}" y="{gy(row):.1f}"{c}{extra}>{esc(s)}</text>'
+
+
+def typed(col: float, row: float, s: str, cls: str, begin: float, cps: float = 28, repeat: str = "") -> str:
+    """Text that appears one character at a time (discrete clip)."""
+    uid = f"ty{abs(hash((col, row, s))) % 10**8}"
+    n = len(s)
+    dur = n / cps
+    vals = ";".join(f"{k * CW:.1f}" for k in range(n + 1))
+    times = ";".join(f"{k / (n + 1):.4f}" for k in range(n + 1))
+    return (
+        f'<clipPath id="{uid}"><rect x="{gx(col):.1f}" y="{gy(row) - LH:.1f}" width="0" height="{LH + 4}">'
+        f'<animate attributeName="width" values="{vals}" keyTimes="{times}" calcMode="discrete" dur="{dur:.2f}s" begin="{begin:.2f}s" fill="freeze"/></rect></clipPath>'
+        + t(col, row, s, cls, f' clip-path="url(#{uid})"')
+    )
+
+
+def term(cols: int, rows: int, title: str, body: str, css: str, label: str, right: str = "") -> str:
+    """A terminal window drawn entirely with ASCII on a fixed character grid."""
+    W = 1000
+    H = round(PAD * 2 + rows * LH)
+    top = f"+--[ {title} ]" + "-" * (cols - len(title) - 7 - (len(right) + 4 if right else 0))
+    top += (f"[ {right} ]--+" if right else "-+")
+    border = [t(0, 0, top, "b"), t(0, rows - 1, "+" + "-" * (cols - 2) + "+", "b")]
+    side = "".join(f'<tspan x="{gx(0):.1f}" y="{gy(r):.1f}">|</tspan>' for r in range(1, rows - 1))
+    side2 = "".join(f'<tspan x="{gx(cols - 1):.1f}" y="{gy(r):.1f}">|</tspan>' for r in range(1, rows - 1))
+    border.append(f'<text class="b">{side}</text><text class="b">{side2}</text>')
+    base_css = (
+        font_face("JetBrains Mono", 500, ASCII, "WMono")
+        + f"text{{{MONO}font-size:{FS}px;white-space:pre;fill:{TEXT}}}"
+        + f".b{{fill:{RED};fill-opacity:.55}}.d{{fill:{DIM}}}.r{{fill:{RED}}}.w{{fill:#fff}}.e{{fill:{EMBER}}}.k{{fill:#5b5157}}"
+        + ".cur{animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}"
+    )
+    return f"""
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{esc(label)}">
+<defs><style>{base_css}{css}</style>
+<clipPath id="win"><rect width="{W}" height="{H}" rx="10"/></clipPath>
+<pattern id="scanl" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#fff" fill-opacity=".028"/></pattern>
+<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+</defs>
+<g clip-path="url(#win)"><rect width="{W}" height="{H}" fill="#09090b"/>
+{body}
+{''.join(border)}
+<rect width="{W}" height="{H}" fill="url(#scanl)"/><rect width="{W}" height="{H}" fill="url(#vig)"/></g>
+</svg>"""
+ASSETS_DIR = TOOLS.parent / "assets"
