@@ -10,7 +10,7 @@ import random
 
 import asciihole as hole
 from common import (
-    ASCII, ASSETS_DIR, CW, EMBER, LH, MONO, RED, RED_DEEP, TEXT, font_face, gx, gy, t, term, typed, write,
+    ASSETS_DIR, CW, EMBER, LH, RED, RED_DEEP, gx, gy, t, term, typed, write,
 )
 
 ASSETS = ASSETS_DIR
@@ -311,19 +311,6 @@ def footer() -> None:
     write(ASSETS / "footer.svg", term(cols, rows, "exit", "".join(body), "".join(css), "waesta.xyz"))
 
 
-# ----------------------------------------------------------------------------- button
-def button() -> None:
-    W, H = 230, 44
-    css = font_face("JetBrains Mono", 500, ASCII, "WMono") + f"text{{{MONO}font-size:14px;white-space:pre}}.cur{{animation:c 1s steps(1) infinite}}@keyframes c{{50%{{opacity:0}}}}"
-    svg = f"""
-<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="waesta.xyz">
-<defs><style>{css}</style></defs>
-<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="6" fill="#09090b" stroke="{RED}" stroke-opacity=".6"/>
-<text x="16" y="27" fill="{RED}">&gt;</text><text x="34" y="27" fill="{TEXT}">open waesta.xyz</text><text x="{34 + 15 * 8.4:.1f}" y="27" fill="{RED}" class="cur">_</text>
-</svg>"""
-    write(ASSETS / "btn-site.svg", svg)
-
-
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
     for old in ASSETS.glob("*.svg"):
@@ -332,4 +319,3 @@ if __name__ == "__main__":
     stack()
     hexdump()
     footer()
-    button()

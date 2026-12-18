@@ -1,10 +1,4 @@
-<div align="center">
-
-<img src="./assets/header.svg" width="100%" alt="WAESTA: a raytraced ASCII black hole" />
-
-<a href="https://waesta.xyz"><img src="./assets/btn-site.svg" height="44" alt="waesta.xyz" /></a>
-
-</div>
+<a href="https://waesta.xyz"><img src="./assets/header.svg" width="100%" alt="WAESTA: a raytraced ASCII black hole" /></a>
 
 <br />
 
