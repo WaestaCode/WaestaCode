@@ -14,17 +14,6 @@
 
 <br />
 
-<img src="./assets/title-projects.svg" width="100%" alt="Projects" />
-
-<div align="center">
-<a href="https://github.com/WaestaCode/growtopia-world-toolkit"><img src="./assets/card-growtopia-world-toolkit.svg" width="49%" alt="Growtopia World Toolkit: lossless Rust codecs for items.dat, RTTEX and worlds" /></a>
-<a href="https://waesta.xyz/blackhole"><img src="./assets/card-blackhole.svg" width="49%" alt="Blackhole Tweak: a Windows optimizer for more FPS and lower ping" /></a>
-<a href="https://waesta.xyz/imgui"><img src="./assets/card-imgui.svg" width="49%" alt="ImGui Showcase: 13 Dear ImGui menus drawn from scratch" /></a>
-<a href="https://github.com/WaestaCode/growtopia-expert-skill"><img src="./assets/card-growtopia-expert-skill.svg" width="49%" alt="Growtopia Expert Skill: a Claude Agent Skill knowledge base" /></a>
-</div>
-
-<br />
-
 <img src="./assets/title-stack.svg" width="100%" alt="Stack" />
 
 <img src="./assets/stack.svg" width="100%" alt="Rust, C++, TypeScript, C#, Python, SQL · Node.js, NestJS, PostgreSQL, Redis, Docker · Next.js, React, Tailwind, WebGL · Dear ImGui, DirectX 11, fuzzing, benchmarks, CI" />

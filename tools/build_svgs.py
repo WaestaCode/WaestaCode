@@ -512,52 +512,11 @@ def button(slug: str, label: str, glyph: str) -> None:
 if __name__ == "__main__":
     header()
     about()
-    section("title-about.svg", "About", "01 / 05")
-    section("title-projects.svg", "Projects", "02 / 05")
-    section("title-stack.svg", "Stack", "03 / 05")
-    section("title-roadmap.svg", "Coming up", "04 / 05")
-    section("title-activity.svg", "Activity", "05 / 05")
+    section("title-about.svg", "About", "01 / 04")
+    section("title-stack.svg", "Stack", "02 / 04")
+    section("title-roadmap.svg", "Coming up", "03 / 04")
+    section("title-activity.svg", "Activity", "04 / 04")
     stack()
-    card(
-        "growtopia-world-toolkit",
-        "Growtopia World Toolkit",
-        ["Lossless codecs for items.dat (v1–27),", "RTTEX ↔ PNG, worlds, a seeded generator", "and a sprite renderer. Fuzzed."],
-        ["codecs", "CLI", "property tests"],
-        "Rust",
-        "#dea584",
-        "hex",
-        "OPEN SOURCE",
-    )
-    card(
-        "blackhole",
-        "Blackhole Tweak",
-        ["A Windows optimizer: more FPS, lower ping.", "Per-game profiles for FiveM, VALORANT", "and CS2. One click, fully reversible."],
-        ["Windows", "auto-update", "free"],
-        "C++",
-        "#f34b7d",
-        "hole",
-        "APP · WAESTA.XYZ",
-    )
-    card(
-        "imgui",
-        "ImGui Showcase",
-        ["13 Dear ImGui menus drawn from scratch:", "custom widgets, spring animations,", "a live black hole backdrop."],
-        ["Dear ImGui", "DirectX 11", "design"],
-        "C++",
-        "#f34b7d",
-        "window",
-        "GALLERY · WAESTA.XYZ",
-    )
-    card(
-        "growtopia-expert-skill",
-        "Growtopia Expert Skill",
-        ["Veteran-level Growtopia knowledge as a", "Claude Agent Skill: surgery, economy,", "events and a 172-page wiki mirror."],
-        ["Agent Skill", "knowledge base"],
-        "Python",
-        "#3572A5",
-        "brain",
-        "OPEN SOURCE",
-    )
     roadmap()
     footer()
     button("site", "waesta.xyz", '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>')
