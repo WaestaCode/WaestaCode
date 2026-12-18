@@ -2,7 +2,7 @@
 
 <br />
 
-<img src="https://raw.githubusercontent.com/WaestaCode/WaestaCode/output/stats.svg" width="100%" alt="Live GitHub activity in ASCII: contributions, streak, repos, stars, languages and a contribution map" />
+<img src="https://raw.githubusercontent.com/WaestaCode/WaestaCode/output/stats.svg" width="100%" alt="Contribution breaker: a self-playing ASCII brick breaker where every brick is one day of my GitHub contributions" />
 
 <br />
 

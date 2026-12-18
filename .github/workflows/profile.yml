@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: live ASCII stats panel
+      - name: contribution breaker (live)
         run: python tools/build_live.py dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
